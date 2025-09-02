@@ -1,19 +1,44 @@
 import React from 'react';
-import { Crop, RotateCcw, RotateCw, Undo2, Redo2, Brush } from 'lucide-react';
+import { Crop, RotateCcw, RotateCw, Brush, Undo, Redo } from 'lucide-react';
 import useUndoStore from '../store/undoStore';
 import './Sidebar.css';
 
 const Sidebar = () => {
-  const store = useUndoStore(state => state);
-  const { present, past, future, setRotation, toggleCropping, toggleMasking, undo, redo } = store;
-  const { rotation, isCropping, isMasking } = present;
+  const {
+    editor,
+    setRotation,
+    toggleCropping,
+    toggleMasking,
+    adjustFilter,
+    recordFilterAdjustment,
+    undo,
+    redo,
+    past,
+    future,
+  } = useUndoStore();
+
+  const { rotation, isCropping, isMasking, brightness, contrast } = editor;
 
   return (
     <div className="sidebar">
       <div>
         <div className="tool-group undo-redo-group">
-          <button className="tool-button" onClick={undo} disabled={past.length === 0}><Undo2 /> Undo</button>
-          <button className="tool-button" onClick={redo} disabled={future.length === 0}><Redo2 /> Redo</button>
+          <button 
+            className={`tool-button ${past.length === 0 ? 'disabled' : ''}`} 
+            onClick={undo}
+            disabled={past.length === 0}
+            title={`Undo (${past.length} actions available)`}
+          >
+            <Undo /> Undo
+          </button>
+          <button 
+            className={`tool-button ${future.length === 0 ? 'disabled' : ''}`} 
+            onClick={redo}
+            disabled={future.length === 0}
+            title={`Redo (${future.length} actions available)`}
+          >
+            <Redo /> Redo
+          </button>
         </div>
         <div className="tool-group">
           <button className={`tool-button ${isMasking ? 'active' : ''}`} onClick={() => toggleMasking(!isMasking)}><Brush /> Select Object</button>
@@ -28,10 +53,10 @@ const Sidebar = () => {
             min="0"
             max="2"
             step="0.1"
-            value={present.brightness}
-            onChange={(e) => store.adjustFilter('brightness', parseFloat(e.target.value))}
-            onMouseUp={store.recordFilterAdjustment}
-            onTouchEnd={store.recordFilterAdjustment}
+            value={brightness}
+            onChange={(e) => adjustFilter('brightness', parseFloat(e.target.value))}
+            onMouseUp={() => recordFilterAdjustment('brightness')}
+            onTouchEnd={() => recordFilterAdjustment('brightness')}
           />
           <label>Contrast</label>
           <input
@@ -39,10 +64,10 @@ const Sidebar = () => {
             min="0"
             max="2"
             step="0.1"
-            value={present.contrast}
-            onChange={(e) => store.adjustFilter('contrast', parseFloat(e.target.value))}
-            onMouseUp={store.recordFilterAdjustment}
-            onTouchEnd={store.recordFilterAdjustment}
+            value={contrast}
+            onChange={(e) => adjustFilter('contrast', parseFloat(e.target.value))}
+            onMouseUp={() => recordFilterAdjustment('contrast')}
+            onTouchEnd={() => recordFilterAdjustment('contrast')}
           />
         </div>
       </div>

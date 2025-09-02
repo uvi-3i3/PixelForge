@@ -1,87 +1,177 @@
 import { create } from 'zustand';
+import { immer } from 'zustand/middleware/immer';
 import { callGeminiApi } from '../api/mockGeminiApi';
 
+// ---------- CUSTOM UNDO/REDO STORE ----------
+
+const MAX_HISTORY = 50;
+
 const initialState = {
-  image: null,
-  rotation: 0,
-  brightness: 1,
-  contrast: 1,
-  isCropping: false,
-  isMasking: false,
-  maskData: null,
+  editor: {
+    image: null,
+    rotation: 0,
+    brightness: 1,
+    contrast: 1,
+    isCropping: false,
+    isMasking: false,
+    maskData: null,
+  },
+  merge: {
+    mainImage: null,
+    styleImage: null,
+    mergedImage: null,
+  },
   isLoading: false,
+  currentMode: 'editor',
+  // internal flag: true while user is dragging a filter slider so we snapshot only once
+  isAdjustingFilter: false,
 };
 
-const useUndoStore = create((set, get) => ({
-  past: [],
-  present: initialState,
-  future: [],
-
-  // The main setter that records history
-  setWithHistory: (update, actionName) => {
-    set(state => ({
-      past: [...state.past, { ...state.present, actionName }],
-      present: { ...state.present, ...update },
-      future: [],
-    }));
-  },
-
-  // Undo action
-  undo: () => set(state => {
-    if (state.past.length === 0) return {};
-    const previous = state.past[state.past.length - 1];
-    const newPast = state.past.slice(0, state.past.length - 1);
-    return {
-      past: newPast,
-      present: previous,
-      future: [state.present, ...state.future],
-    };
-  }),
-
-  // Redo action
-  redo: () => set(state => {
-    if (state.future.length === 0) return {};
-    const next = state.future[0];
-    const newFuture = state.future.slice(1);
-    return {
-      past: [...state.past, state.present],
-      present: next,
-      future: newFuture,
-    };
-  }),
-
-  // --- Actions that create an undo state ---
-  setImage: (imageUrl) => get().setWithHistory({ image: imageUrl, rotation: 0, brightness: 1, contrast: 1, isMasking: false, maskData: null }, "Image Uploaded"),
-  setRotation: (newRotation) => get().setWithHistory({ rotation: newRotation }, "Rotated"),
-  applyCrop: (newImageUrl) => get().setWithHistory({ image: newImageUrl }, "Image Cropped"),
-
-  performAiEdit: async (prompt) => {
-    const { image, maskData } = get().present;
-    if (!image) return;
-
-    set(state => ({ present: { ...state.present, isLoading: true } }));
-    const newImageUrl = await callGeminiApi(prompt, image, maskData);
-    get().setWithHistory({ image: newImageUrl, isMasking: false, maskData: null }, `AI Edit: ${prompt}`);
-    set(state => ({ present: { ...state.present, isLoading: false } }));
-  },
-
-  // --- Actions that do NOT create an undo state immediately ---
-  adjustFilter: (filter, value) => set(state => ({ present: { ...state.present, [filter]: value } })),
-  recordFilterAdjustment: () => set(state => {
-    const lastPastState = state.past[state.past.length - 1];
-    if (lastPastState && JSON.stringify(lastPastState) === JSON.stringify(state.present)) {
-      return {};
-    }
-    return {
-      past: [...state.past, { ...state.present, actionName: "Filter Adjusted" }],
-      future: [],
-    };
-  }),
-
-  // --- Transient UI state actions (not undoable) ---
-  toggleCropping: (isCropping) => set(state => ({ present: { ...state.present, isCropping, isMasking: false } })),
-  toggleMasking: (isMasking) => set(state => ({ present: { ...state.present, isMasking, isCropping: false } })),
-  setMaskData: (maskData) => set(state => ({ present: { ...state.present, maskData } })),
+const createSnapshot = (state) => JSON.parse(JSON.stringify({
+  editor: state.editor,
+  merge: state.merge,
+  currentMode: state.currentMode,
 }));
+
+const useUndoStore = create(
+  immer((set, get) => ({
+    ...initialState,
+    past: [],
+    future: [],
+
+    // --------- HISTORY HELPERS ---------
+    _pushSnapshot: () => {
+      const snapshot = createSnapshot(get());
+      set(state => {
+        state.past.push(snapshot);
+        if (state.past.length > MAX_HISTORY) state.past.shift();
+        state.future = [];
+      });
+    },
+
+    undo: () => {
+      set(state => {
+        if (state.past.length === 0) return;
+        const snapshot = state.past.pop();
+        const currentSnap = createSnapshot(get());
+        state.future.push(currentSnap);
+        // restore snapshot
+        state.editor = snapshot.editor;
+        state.merge = snapshot.merge;
+        state.currentMode = snapshot.currentMode;
+      });
+    },
+
+    redo: () => {
+      set(state => {
+        if (state.future.length === 0) return;
+        const snapshot = state.future.pop();
+        const currentSnap = createSnapshot(get());
+        state.past.push(currentSnap);
+        // restore snapshot
+        state.editor = snapshot.editor;
+        state.merge = snapshot.merge;
+        state.currentMode = snapshot.currentMode;
+      });
+    },
+
+    // --------- EDITOR ACTIONS ---------
+    setImage: (imageUrl) => {
+      get()._pushSnapshot();
+      set(state => {
+        state.editor = { ...initialState.editor, image: imageUrl };
+      });
+    },
+
+    setRotation: (newRotation) => {
+      get()._pushSnapshot();
+      set(state => { state.editor.rotation = newRotation; });
+    },
+
+    applyCrop: (newImageUrl) => {
+      get()._pushSnapshot();
+      set(state => {
+        state.editor.image = newImageUrl;
+        state.editor.isCropping = false;
+      });
+    },
+
+    setMergeImages: (mainImage, styleImage) => {
+      get()._pushSnapshot();
+      set(state => {
+        state.merge.mainImage = mainImage;
+        state.merge.styleImage = styleImage;
+        state.merge.mergedImage = null;
+      });
+    },
+
+    performAiEdit: async (prompt) => {
+      const { editor } = get();
+      if (!editor.image) return;
+      get()._pushSnapshot();
+      set(state => { state.isLoading = true; });
+      const newImageUrl = await callGeminiApi(prompt, editor.image, editor.maskData);
+      set(state => {
+        state.editor.image = newImageUrl;
+        state.editor.isMasking = false;
+        state.editor.maskData = null;
+        state.isLoading = false;
+      });
+    },
+
+    performMerge: async () => {
+      const { merge } = get();
+      if (!merge.mainImage || !merge.styleImage) return;
+      get()._pushSnapshot();
+      set(state => { state.isLoading = true; });
+      const newImageUrl = await callGeminiApi("Merge these images", merge.mainImage, merge.styleImage);
+      set(state => {
+        state.merge.mergedImage = newImageUrl;
+        state.merge.mainImage = null;
+        state.merge.styleImage = null;
+        state.isLoading = false;
+      });
+    },
+
+    adjustFilter: (filter, value) => {
+      // On first change during a drag, push a single snapshot, then keep updating
+      const { isAdjustingFilter } = get();
+      if (!isAdjustingFilter) {
+        get()._pushSnapshot();
+        set(state => { state.isAdjustingFilter = true; });
+      }
+      set(state => { state.editor[filter] = value; });
+    },
+
+    recordFilterAdjustment: () => {
+      // End of drag: allow a new snapshot on next adjustment
+      set(state => { state.isAdjustingFilter = false; });
+    },
+
+    toggleCropping: (isCropping) => {
+      get()._pushSnapshot();
+      set(state => {
+        state.editor.isCropping = isCropping;
+        if (isCropping) state.editor.isMasking = false;
+      });
+    },
+
+    toggleMasking: (isMasking) => {
+      get()._pushSnapshot();
+      set(state => {
+        state.editor.isMasking = isMasking;
+        if (isMasking) state.editor.isCropping = false;
+      });
+    },
+
+    setMaskData: (maskData) => {
+      set(state => { state.editor.maskData = maskData; });
+    },
+
+    setMode: (mode) => {
+      set(state => { state.currentMode = mode; });
+    },
+  }))
+);
 
 export default useUndoStore;

@@ -38,9 +38,15 @@
   background-color: var(--secondary-color);
 }
 
-.tool-button:disabled {
+.tool-button:disabled,
+.tool-button.disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.tool-button:disabled:hover,
+.tool-button.disabled:hover {
+    background-color: transparent;
 }
 
 .tool-button.active {
