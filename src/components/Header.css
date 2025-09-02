@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modes {
+  display: flex;
+  gap: 1rem;
+}
+
+.mode-button {
+  background-color: var(--secondary-color);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.mode-button.active {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}

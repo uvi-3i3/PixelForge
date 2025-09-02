@@ -1,0 +1,33 @@
+.prompt-container {
+  display: flex;
+  padding: 1rem 2rem;
+  background-color: var(--primary-color);
+  border-top: 1px solid var(--border-color);
+}
+
+.prompt-input {
+  flex-grow: 1;
+  background-color: var(--secondary-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  padding: 0.75rem;
+  border-radius: 5px;
+  font-size: 1rem;
+}
+
+.prompt-input:disabled {
+  opacity: 0.7;
+}
+
+.prompt-button {
+  background: none;
+  border: none;
+  color: var(--text-color);
+  padding: 0 1rem;
+  cursor: pointer;
+}
+
+.prompt-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

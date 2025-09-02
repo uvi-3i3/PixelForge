@@ -1,0 +1,174 @@
+"Product Requirements Document: PixelForge v1.0
+
+Document Version: 1.0
+
+Status: Final
+
+Author: Gemini Assistant
+
+Date: September 1, 2025
+
+1. Introduction & Vision
+
+PixelForge is a modern, web-based image editing application designed to make sophisticated, AI-powered image manipulation accessible to everyone. The product leverages the capabilities of Google's Gemini 2.5 Flash Image Preview model to offer intuitive, powerful editing features through a clean and simple user interface. Unlike traditional, complex software, PixelForge allows users to perform advanced edits—such as object removal, style transfer, and virtual try-ons—using natural language and simple interactions.
+
+2. Goals & Objectives
+
+User Goal: To provide casual creators and social media users with a powerful, fast, and fun tool to edit and transform their images without needing technical skills or complex software.
+
+Product Goal: To create an intuitive, best-in-class user experience that showcases the power and versatility of generative AI for creative tasks.
+
+Business Goal: To build a highly engaging application that can be used as a foundation for future creative AI tools, driving user adoption and demonstrating technological leadership.
+
+3. Target Audience
+
+Primary Persona: The Social Media User
+
+Description: Aged 16-35, highly active on platforms like Instagram, TikTok, and X. They need to create eye-catching content quickly.
+
+Needs: Fun filters, easy object removal (e.g., removing photobombers), and creative tools to make their posts stand out. They value speed and simplicity over a granular level of control.
+
+Secondary Persona: The Casual Creator
+
+Description: Hobbyists, bloggers, or small business owners who need to quickly touch up photos for personal projects or product listings.
+
+Needs: A tool for quick enhancements (fixing lighting/colors), removing unwanted background objects, and creating unique visuals without a steep learning curve or expensive subscription.
+
+4. Features & Requirements (Functional Spec)
+
+This section details the required features, broken down into Epics and User Stories.
+
+Epic 1: Core Application & UI Shell
+
+The foundational structure and user interface of the application.
+
+FS-1.1: Mode-Based Architecture: The application shall feature a primary navigation element at the top of the screen (an "island" or segmented control) to allow users to switch between two core modes: [ Editor ] and [ Merge ]. The Editor mode shall be the default view on application load.
+
+FS-1.2: Minimalist Sidebar: The application shall feature a left-hand sidebar for tools. The design must be minimal and modern, using clean iconography with clear tooltips on hover. The contents of the sidebar will be contextual to the selected mode.
+
+FS-1.3: Central Canvas: The main area of the application will be a dynamic canvas that displays the image(s) being worked on. Its initial state will be a welcoming drop-zone for file uploads.
+
+Epic 2: "Editor" Mode (Single-Image Editing)
+
+The primary workspace for editing a single uploaded image.
+
+FS-2.1: Image Upload: As a user, I want to upload a single image (.jpg, .png, .webp) by either dragging and dropping it onto the central canvas or by clicking the canvas to open a file selector.
+
+FS-2.2: AI Prompt-Based Editing: As a user, I want to type natural language commands into a chat-style input field at the bottom of the screen to perform AI edits. The application must support:
+
+Style Transfer: e.g., "Make this a watercolor painting," "Apply a cyberpunk style."
+
+General Enhancement: e.g., "Fix the lighting," "Make the colors more vibrant," "Improve image quality."
+
+FS-2.3: Mask-Based Object Removal: As a user, I want to remove a specific object from my image.
+
+I will click a "Select Object" tool (brush icon) from the sidebar.
+
+My cursor will become a brush, allowing me to paint a mask over the target object.
+
+I will then type a command like "remove this object" or "delete the selection" to have the AI remove it and fill the space contextually.
+
+FS-2.4: Basic Transformation Tools: As a user, I want access to simple, non-AI tools in the sidebar for basic adjustments:
+
+Crop: With adjustable aspect ratio presets (e.g., 1:1, 16:9, Freeform).
+
+Rotate: Buttons to rotate the image 90 degrees left or right.
+
+Sliders: Simple sliders to adjust overall Brightness and Contrast.
+
+FS-2.5: Edit History Panel: As a user, I want a persistent "History" panel in the sidebar that lists every action I've taken (e.g., "Upload," "Crop," "AI Style: Cartoon"). I must be able to click on any previous state in the list to instantly revert the image to that point, enabling effortless undo/redo.
+
+Epic 3: "Merge" Mode (Virtual Try-On)
+
+A dedicated workspace for intelligently combining two images.
+
+FS-3.1: Mode Activation: As a user, I want to click the [ Merge ] button in the top navigation island to switch to this mode.
+
+FS-3.2: Dual Image Upload: In Merge mode, the central canvas must display two distinct upload zones: "Upload Main Image (e.g., Person)" and "Upload Style Image (e.g., Dress, Hairstyle)."
+
+FS-3.3: One-Click Merging: As a user, after uploading both images, I want to see a single, prominent action button at the bottom of the screen labeled "Merge Images". The text input field from Editor mode must be hidden. Clicking this button will trigger the AI to intelligently combine the two images.
+
+Technical Note: This button will send both images to the Gemini API with a carefully crafted, predefined prompt to achieve the desired merge (e.g., "Apply the clothing item from the second image to the person in the first image, adapting to their pose and the lighting conditions.").
+
+Epic 4: File Export
+
+Functionality for saving the final creation.
+
+FS-4.1: Download Functionality: As a user, I want a clearly visible "Download" button available in both modes after an image has been generated or edited.
+
+FS-4.2: Format Selection: When I click "Download," I want to be presented with a simple choice of file format:
+
+JPEG: Optimized for smaller file size.
+
+PNG: For higher quality and to preserve any transparency.
+
+5. User Flow Examples
+
+Editor Flow:
+
+User lands on the site, defaults to Editor mode.
+
+User drags a photo of a cityscape onto the canvas.
+
+User clicks the "Crop" tool, adjusts to a 16:9 ratio, and applies.
+
+User types "Remove all the cars" into the prompt box and hits Enter.
+
+The image updates with the cars removed. The "History" panel now shows "Upload," "Crop," "AI Edit: Remove cars."
+
+User types "Make it look like a rainy night."
+
+The image updates to a rainy, nighttime cityscape.
+
+User clicks "Download" and selects "JPEG." The file is saved.
+
+Merge Flow:
+
+User lands on the site and clicks [ Merge ] in the top navigation.
+
+The canvas changes to two upload boxes.
+
+User uploads a photo of a person into the "Main Image" box.
+
+User uploads a photo of a specific hairstyle into the "Style Image" box.
+
+User clicks the "Merge Images" button.
+
+The canvas updates to show the person from the first image now wearing the hairstyle from the second image.
+
+User clicks "Download" and selects "PNG."
+
+6. Technical Requirements
+
+AI Backend: The application must integrate with the Google Gemini 2.5 Flash Image Preview API.
+
+Frontend: A modern JavaScript framework (e.g., React, Vue.js, Svelte) is required to handle the dynamic UI components, state management, and API interactions.
+
+State Management: A robust state management solution (e.g., Redux, Zustand) is necessary to manage the application's state, particularly for the Edit History feature.
+
+7. Out of Scope for v1.0
+
+To ensure a focused and timely launch, the following features will not be included in the initial version:
+
+User accounts, authentication, or cloud-based project storage.
+
+Direct sharing to social media platforms.
+
+Video or GIF editing capabilities.
+
+Advanced editing tools like manual color grading, layers, or text overlays.
+
+Batch processing of multiple images.
+
+8. Success Metrics
+
+The success of PixelForge v1.0 will be measured by:
+
+User Engagement: Daily/Monthly Active Users (DAU/MAU).
+
+Core Feature Adoption: Percentage of sessions that use at least one AI-powered feature.
+
+Task Completion Rate: The ratio of sessions resulting in a successful image download vs. total sessions.
+
+User Satisfaction: Qualitative feedback collected via a simple, non-intrusive feedback mechanism."
+
