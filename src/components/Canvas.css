@@ -2,36 +2,57 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 2rem;
+  padding: 2rem 2rem 1rem;
 }
 .canvas {
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
 }
 .drop-zone {
-  width: 100%;
-  height: 100%;
+  width: min(100%, 1000px);
+  height: 480px;
   border: 2px dashed var(--border-color);
-  border-radius: 10px;
+  border-radius: 16px;
   display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   justify-content: center;
   align-items: center;
   color: var(--text-color);
   cursor: pointer;
+  background: var(--accent);
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.drop-zone.drag-over {
+  border-color: var(--accent-foreground);
+  background: var(--input-background);
+}
+.drop-zone .hint-title {
+  font-weight: 600;
+}
+.drop-zone .hint-sub {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+.drop-zone .hint-small {
+  opacity: 0.7;
+  font-size: 0.8rem;
 }
 .uploaded-image {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: min(100%, 1000px);
+  /* Constrain image to a fixed visual area so it doesn't push other UI */
+  max-height: min(60vh, 720px);
   object-fit: contain;
   transition: transform 0.3s ease, filter 0.1s ease;
 }
 .ReactCrop__image {
-  max-width: 100%;
-  max-height: calc(100vh - 200px); /* Adjust based on your layout */
+  max-width: min(100%, 1000px);
+  /* Match the same fixed visual area during cropping */
+  max-height: min(60vh, 720px);
 }
 .crop-actions {
   display: flex;
@@ -42,10 +63,10 @@
 .crop-actions button {
   background-color: var(--secondary-color);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px dashed var(--border-color);
   padding: 0.5rem 1rem;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: 999px;
 }
 .crop-actions button:hover {
   background-color: var(--accent-color);

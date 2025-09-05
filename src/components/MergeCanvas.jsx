@@ -48,27 +48,39 @@ const MergeCanvas = () => {
 
   return (
     <div className="merge-canvas-container">
+      <div className="merge-headings">
+        <div>
+          <h3>Original Image</h3>
+          <p className="sub">Upload your original image here</p>
+        </div>
+        <div>
+          <h3>Style Reference</h3>
+          <p className="sub">Upload a style reference image (clothes, hairstyles, etc.)</p>
+        </div>
+      </div>
       <div className="upload-zones">
         <div {...getMainRootProps({ className: 'dropzone' })}>
           <input {...getMainInputProps()} />
-          {mainImage ? 
-            <img src={mainImage} alt="Main" className="preview-image" /> : 
-            <p>Upload Main Image (e.g., Person)</p>
-          }
+          {mainImage ? (
+            <img src={mainImage} alt="Main" className="preview-image" />
+          ) : (
+            <p>Drop your original image or click to browse</p>
+          )}
         </div>
+        <div className="plus-divider">+</div>
         <div {...getStyleRootProps({ className: 'dropzone' })}>
           <input {...getStyleInputProps()} />
-          {styleImage ? 
-            <img src={styleImage} alt="Style" className="preview-image" /> : 
-            <p>Upload Style Image (e.g., Dress)</p>
-          }
+          {styleImage ? (
+            <img src={styleImage} alt="Style" className="preview-image" />
+          ) : (
+            <p>Drop your style reference or click to browse</p>
+          )}
         </div>
       </div>
-      {mainImage && styleImage && (
-        <button onClick={performMerge} className="merge-button" disabled={isLoading}>
-          Merge Images
-        </button>
-      )}
+      <p className="merge-hint">Click the merge button to combine your images</p>
+      <button onClick={performMerge} className="merge-button" disabled={isLoading || !mainImage || !styleImage}>
+        merge
+      </button>
     </div>
   );
 };

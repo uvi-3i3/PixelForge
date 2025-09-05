@@ -1,27 +1,46 @@
 .header {
+  position: relative;
   display: flex;
-  justify-content: space-between; /* This will push the modes and download button to opposite ends */
-  align-items: center; /* This will vertically align them nicely */
-  padding: 1rem;
-  background-color: var(--primary-color);
-  border-bottom: 1px solid var(--border-color);
+  justify-content: center;
+  align-items: center;
+  padding: 1rem 0.5rem;
+  background-color: var(--bg-color);
+  border-bottom: none;
+}
+
+/* Place the download button on the far right without affecting center alignment */
+.header .download-button {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .modes {
-  display: flex;
-  gap: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px; /* chunkier container */
+  background-color: var(--accent-foreground);
+  border: 2px solid var(--foreground);
+  border-radius: 9999px;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .mode-button {
-  background-color: var(--secondary-color);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--primary-foreground);
+  border: none;
+  padding: 0.65rem 1.35rem; /* chunkier buttons */
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
 }
+.mode-button:hover { transform: scale(1.03); }
 
 .mode-button.active {
-  background-color: var(--accent-color);
-  border-color: var(--accent-color);
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 2px dashed var(--foreground);
 }

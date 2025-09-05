@@ -1,11 +1,11 @@
 .sidebar {
-  width: 240px;
-  padding: 1rem;
-  background-color: var(--primary-color);
-  border-right: 1px solid var(--border-color);
+  width: 260px;
+  padding: 1.25rem 1rem;
+  background: transparent;
+  border-right: 1.5px dashed var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
 .tool-group, .slider-group {
@@ -14,24 +14,57 @@
   gap: 1rem;
 }
 
+/* Center tools in each group */
+.tool-group { align-items: center; }
+
 .undo-redo-group {
-    flex-direction: row;
-    border-bottom: 1px solid var(--border-color);
-    padding-bottom: 1rem;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1rem; /* keep spacing but remove divider line */
 }
 
 .tool-button {
-  background: none;
-  border: 1px solid var(--border-color);
+  background: rgba(45, 24, 16, 0.04);
+  border: 1.5px dashed var(--border-color);
   color: var(--text-color);
-  padding: 0.5rem;
-  border-radius: 5px;
+  width: 56px;
+  height: 56px;
+  padding: 0.25rem;
+  border-radius: 12px;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  flex: 1;
+  gap: 0.35rem;
   justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  will-change: transform;
+}
+.tool-button:hover { transform: translateZ(0) scale(1.03); }
+
+/* Row layout for side-by-side tiles */
+.tool-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Slight downward offset for sliders as requested (scoped to sidebar) */
+.sidebar .slider-offset {
+  margin-top: 5px;
+}
+/* Extra spacing above the first slider (brightness) to separate from rotate label (scoped) */
+.sidebar .slider-offset-first {
+  margin-top: 12px;
+}
+
+.tool-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 .tool-button:hover {
@@ -40,17 +73,17 @@
 
 .tool-button:disabled,
 .tool-button.disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .tool-button:disabled:hover,
 .tool-button.disabled:hover {
-    background-color: transparent;
+  background-color: transparent;
 }
 
 .tool-button.active {
-    background-color: var(--accent-color);
+  outline: 2px dashed var(--foreground);
 }
 
 .slider-group label {
@@ -59,4 +92,13 @@
 
 .slider-group input[type="range"] {
   width: 100%;
+}
+
+/* Rotate animation for rotate tool */
+@keyframes spin-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.tool-button.spin-once svg {
+  animation: spin-rotate 0.5s ease-out;
 }

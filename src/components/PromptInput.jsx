@@ -18,18 +18,27 @@ const PromptInput = () => {
   };
 
   return (
-    <form className="prompt-container" onSubmit={handleSubmit}>
-      <input
-        type="text"
-        className="prompt-input"
-        placeholder={isLoading ? "AI is thinking..." : "Type your creative command..."}
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        disabled={isLoading}
-      />
-      <button type="submit" className="prompt-button" disabled={isLoading || !prompt.trim()}>
-        <Send />
-      </button>
+    <form onSubmit={handleSubmit} className="prompt-bar">
+      <div className="prompt-shell">
+        <input
+          type="text"
+          placeholder={isLoading ? 'AI is thinking...' : 'Ask PixelForge to edit...'}
+          className="prompt-input"
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          disabled={isLoading}
+          name="prompt"
+          aria-label="Prompt"
+        />
+        <button
+          type="submit"
+          aria-label="Send prompt"
+          disabled={isLoading || !prompt.trim()}
+          className="prompt-send"
+        >
+          <Send size={18} />
+        </button>
+      </div>
     </form>
   );
 };

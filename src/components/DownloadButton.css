@@ -1,7 +1,7 @@
 .download-button {
-  background-color: #4CAF50; /* Green */
-  border: none;
-  color: white;
+  background-color: var(--primary);
+  border: 1px solid var(--border);
+  color: var(--primary-foreground);
   padding: 10px 20px;
   text-align: center;
   text-decoration: none;
@@ -31,8 +31,10 @@
 }
 
 .modal-content {
-  background-color: white;
+  background-color: var(--card);
+  color: var(--card-foreground);
   padding: 2rem;
+  border: 1px solid var(--border);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -46,23 +48,24 @@
 
 .modal-content button {
   padding: 0.8rem 1.5rem;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
   border-radius: 5px;
   cursor: pointer;
-  background-color: #f0f0f0;
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
   width: 100px;
 }
 
 .modal-content button:hover {
-  background-color: #e0e0e0;
+  background-color: var(--accent);
 }
 
 .modal-content .close-button {
-  background-color: #f44336; /* Red */
-  color: white;
+  background-color: var(--destructive);
+  color: var(--destructive-foreground);
   border: none;
 }
 
 .modal-content .close-button:hover {
-  background-color: #da190b;
+  filter: brightness(0.95);
 }

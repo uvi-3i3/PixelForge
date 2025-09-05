@@ -1,3 +1,74 @@
+/* Prompt bar inspired by LLM inputs (Gemini/ChatGPT) */
+.prompt-bar {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1rem 1.25rem;
+}
+
+/* Shift input as requested */
+.prompt-bar .prompt-shell input[type="text"]{
+  transform: translateX(-23px) translateY(-12px);
+  will-change: transform;
+}
+
+.prompt-shell {
+  position: relative;
+  width: min(900px, 92%);
+  overflow: visible; /* ensure transformed input isn't clipped */
+}
+
+.prompt-input {
+  width: 100%;
+  height: 64px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: 18px;
+  padding: 0 64px 0 20px; /* no left icon */
+  outline: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.prompt-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(45, 24, 16, 0.15), 0 8px 22px rgba(0,0,0,0.08);
+}
+
+.prompt-input::placeholder {
+  color: rgba(45, 24, 16, 0.6);
+}
+
+.prompt-left-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(45, 24, 16, 0.7);
+}
+
+.prompt-send {
+  position: absolute;
+  right: 8px;
+  top: 8px; /* centers within 64px height with 48px button */
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.25s ease;
+}
+.prompt-send:hover:not(:disabled) { transform: scale(1.05); }
+
+.prompt-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .prompt-container {
   display: flex;
   padding: 1rem 2rem;

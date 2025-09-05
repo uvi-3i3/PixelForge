@@ -9,17 +9,17 @@ const Header = () => {
   return (
     <div className="header">
       <div className="modes">
-        <button 
+        <button
           className={`mode-button ${currentMode === 'editor' ? 'active' : ''}`}
           onClick={() => setMode('editor')}
         >
-          [ Editor ]
+          editor
         </button>
-        <button 
+        <button
           className={`mode-button ${currentMode === 'merge' ? 'active' : ''}`}
           onClick={() => setMode('merge')}
         >
-          [ Merge ]
+          merge
         </button>
       </div>
       <DownloadButton />

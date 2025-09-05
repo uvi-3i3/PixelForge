@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import useUndoStore from '../store/undoStore';
 import ReactCrop, { centerCrop, makeAspectCrop } from 'react-image-crop';
+import { Upload } from 'lucide-react';
 import 'react-image-crop/dist/ReactCrop.css';
 import './Canvas.css';
 
@@ -43,6 +44,8 @@ const Canvas = () => {
     toggleCropping,
     setMaskData,
   } = useUndoStore();
+
+  const [dragOver, setDragOver] = useState(false);
 
   const { image, rotation, brightness, contrast, isCropping, isMasking } = editor;
 
@@ -150,15 +153,21 @@ const Canvas = () => {
         />
         {!image && (
           <div
-            className="drop-zone"
+            className={`drop-zone ${dragOver ? 'drag-over' : ''}`}
             onClick={() => fileInputRef.current.click()}
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragEnter={() => setDragOver(true)}
+            onDragLeave={() => setDragOver(false)}
             onDrop={(e) => {
               e.preventDefault();
+              setDragOver(false);
               processFile(e.dataTransfer.files[0]);
             }}
           >
-            Drag & Drop an image here or click to upload
+            <Upload size={36} />
+            <div className="hint-title">AI powered image editing tool</div>
+            <div className="hint-sub">Drop your image here or click to upload</div>
+            <div className="hint-small">Supports PNG, JPG, GIF, and WebP formats</div>
           </div>
         )}
         {image && (
